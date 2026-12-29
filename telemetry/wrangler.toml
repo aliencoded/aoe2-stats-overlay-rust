@@ -9,5 +9,12 @@ binding = "DB"
 database_name = "insta-scout-telemetry"
 database_id = "2cb9cdef-df41-4981-9127-49ad9ec2739e"
 
-# STATS_TOKEN is NOT set here — it's a secret. Set it with:
-#   wrangler secret put STATS_TOKEN
+# Per-IP limit on POST /check. The app pings once per launch, so real users stay
+# far below this. Approximate, and counted per Cloudflare location.
+[[ratelimits]]
+name = "CHECK_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60

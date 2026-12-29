@@ -1,0 +1,14 @@
+name = "insta-scout-dashboard"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+preview_urls = false
+
+# Same database the telemetry Worker (../wrangler.toml) writes to.
+[[d1_databases]]
+binding = "DB"
+database_name = "insta-scout-telemetry"
+database_id = "2cb9cdef-df41-4981-9127-49ad9ec2739e"
+
+# OWNER_EMAIL is NOT set here (this repo is public). Set it with:
+#   wrangler secret put OWNER_EMAIL

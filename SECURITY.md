@@ -28,7 +28,7 @@ The overlay sends an optional, anonymous **install ping** on startup so the main
 
 - **What is sent:** a random per-install UUID (generated locally, not derived from anything identifying), the app version, and the OS tag `"win"`.
 - **What is never sent:** your Steam ID, aoe2companion profile, player name, match data, or IP-as-identity.
-- **Where:** the project's own Cloudflare Worker (`telemetry/` in this repo) backed by a Cloudflare D1 table — no third-party analytics SDK.
+- **Where:** the project's own Cloudflare Worker (`telemetry/` in this repo) backed by a Cloudflare D1 table — no third-party analytics SDK. The endpoint is rate-limited per IP address; the IP is used only as a short-lived counter key and is not stored.
 - **Opt-out:** Settings → *Appearance* → **"Send anonymous usage ping"**. Turn it off and the app contacts the GitHub releases API directly for the update check instead; the telemetry endpoint never sees your install.
 - The ping also returns the latest release version, so it doubles as the update check (one request, no extra calls).
 
