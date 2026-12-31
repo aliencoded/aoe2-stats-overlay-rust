@@ -5,7 +5,7 @@
 //                                  returns { latest } (newest GitHub release tag).
 //
 // This Worker is public and write-only: it never returns metrics. Reading them
-// is the job of the separate, login-protected Worker in ./dashboard.
+// is the job of the separate, login-protected Worker (not in this repo).
 //
 // Privacy: `id` is a RANDOM client-generated UUID (see installId() in main.js).
 // We never receive a Steam ID, profile, player name, or match data — only the

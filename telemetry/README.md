@@ -5,12 +5,8 @@ boot (only when the in-app telemetry toggle is ON), which logs one anonymous
 row per install per day and returns the newest release version (so this one
 request also drives the update banner).
 
-Two Workers share one D1 database:
-
-| Worker | Folder | Who can use it |
-|---|---|---|
-| `insta-scout-telemetry` | `telemetry/` | Public. `POST /check` only; never returns metrics |
-| `insta-scout-dashboard` | `telemetry/dashboard/` | Owner only, via Cloudflare Access login |
+This Worker only accepts pings; it never returns metrics. The maintainer reads the
+totals through a separate, login-protected Worker that is not part of this repo.
 
 **What's collected:** a random per-install UUID, the app version, and `"win"`.
 **Never collected:** Steam ID, profile, player name, match data, IP-as-identity.
@@ -45,47 +41,9 @@ const TELEMETRY_URL = 'https://insta-scout-telemetry.<you>.workers.dev';
 Leave it `''` and the app always uses the GitHub API directly (no telemetry) —
 safe default until you've deployed.
 
-## Deploy the dashboard
-
-The dashboard answers `403 forbidden` until both Access and `OWNER_EMAIL` are
-set, so deploying it first never exposes metrics.
-
-```sh
-cd telemetry/dashboard
-wrangler deploy
-wrangler secret put OWNER_EMAIL     # the email you will log in with
-```
-
-Then in the Cloudflare dashboard (Zero Trust must be enabled on the account;
-the Free plan is enough):
-
-1. **Workers & Pages > insta-scout-dashboard > Security** (first time: **Set up Zero Trust**)
-2. **Protect this Worker behind Access**, scope **All traffic**
-3. Policy: **Cloudflare account** (only members of your account can sign in)
-4. **Apply Access**
-
-Do NOT use **Protect all Workers**: that would also put a login in front of
-`/check` and break the app's pings and update checks.
-
-Check it: the URL in a private window must show a login page, not metrics.
-
-### Moving from the old token dashboard
-
-Older versions served `/dashboard?token=` and `/stats?token=` from the telemetry
-Worker. Once the new dashboard works, from `telemetry/`:
-
-```sh
-wrangler deploy                      # drops the old routes, adds the rate limit
-wrangler secret delete STATS_TOKEN
-```
-
 ## Read your numbers
 
-Open `https://insta-scout-dashboard.<you>.workers.dev` and log in. It shows
-installs / active today / active 30d, a daily-active bar chart, and a by-version
-table, all distinct-install-ID counts. Auto-refreshes every 60s.
-
-Ad-hoc queries:
+Query the D1 database directly:
 
 ```sh
 wrangler d1 execute insta-scout-telemetry --remote \
